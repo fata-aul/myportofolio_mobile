@@ -102,9 +102,8 @@ class _ProjectListPageState extends State<ProjectListPage> {
                     contentPadding: const EdgeInsets.all(16),
                     title: Text(
                       project.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -132,8 +131,7 @@ class _ProjectListPageState extends State<ProjectListPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              ProjectDetailScreen(project: project),
+                          builder: (_) => ProjectDetailScreen(project: project),
                         ),
                       );
                     },

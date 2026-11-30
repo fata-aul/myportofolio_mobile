@@ -44,3 +44,55 @@ ChatGPT digunakan untuk membantu meninjau kecocokan kode dengan instruksi dan me
 ### Penggunaan AI
 
 ChatGPT membantu menyusun halaman formulir edukasi, navigasi, validasi. Implementasi dan hasil analisis tetap ditinjau di proyek Flutter.
+
+## Tugas 9
+
+### Setup
+
+Aplikasi ini terhubung ke backend Django REST Framework (repositori backend: `https://github.com/fata-aul/myportofolio`, API yang sudah di-deploy: `https://github.com/fata-aul/myportofolio_mobile`).
+
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs  
+```
+
+Alamat backend diatur lewat `--dart-define=API_BASE_URL=...` (default `http://10.0.2.2:8000`, alamat localhost untuk emulator Android):
+
+```bash
+# Emulator Android + Django lokal
+flutter run
+
+# Chrome / Flutter Web + Django lokal
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+
+# Backend yang sudah di-deploy
+flutter run --dart-define=API_BASE_URL=https://github.com/fata-aul/myportofolio_mobile
+flutter build apk --dart-define=API_BASE_URL=https://github.com/fata-aul/myportofolio_mobile
+```
+
+Untuk login, gunakan akun superuser Django (hanya superuser yang boleh menambah data lewat `POST`).
+
+### Bagian portofolio yang diintegrasikan: Education
+
+| Metode | Endpoint | Autentikasi | Keterangan |
+|---|---|---|---|
+| GET | `/api/v1/academic-records/` | Publik | Daftar riwayat pendidikan |
+| POST | `/api/v1/academic-records/` | `Authorization: Token <key>` | Tambah riwayat pendidikan |
+| POST | `/api/v1/auth/token/` | Publik | Tukar username + password menjadi token |
+| POST | `/api/v1/auth/logout/` | `Authorization: Token <key>` | Cabut token |
+
+Struktur kode: `lib/models/academic_record.dart` (model `@JsonSerializable`), `lib/services/api_client.dart` (GET/POST), `lib/services/auth_state.dart` (token), `lib/widgets/auth_guard.dart` (`ensureLoggedIn`), `lib/screens/academic_list_page.dart`, `academic_detail_screen.dart`, dan `education_form_page.dart`.
+
+### Jawaban Pertanyaan Refleksi
+
+1. JsonSerializable dan includeToJson: nama key snake_case dibuat otomatis dan field read-only server tidak ikut terkirim. Bug yang dicegah: mengirim startedAt alih-alih started_at, yang membuat DRF menjawab 400 "field required".
+
+2. initState dan ApiException: build() bisa terpanggil berkali-kali, sehingga request HTTP terkirim berulang. Exception juga membawa status code (401, 403, 400) dan memungkinkan Retry, sedangkan null menyembunyikan error.
+
+3. Token vs Session: mobile tidak punya cookie dan CSRF seperti browser, sedangkan web Django masih memakai session. Token ditaruh lebih dulu supaya klien belum login mendapat 401.
+
+4. CI: build menjalankan build_runner, format, analyze, test, dan coverage, lalu build_apk membuat APK. *.g.dart di-gitignore karena itu kode turunan yang dibuat ulang oleh CI.
+
+### Penggunaan AI
+
+Claude  digunakan untuk membantu menulis kode integrasi backend Flutter-Django, konfigurasi GitHub Actions, dan README ini. Seluruh kode ditinjau dan dijalankan sendiri sebelum dikumpulkan.
